@@ -78,8 +78,9 @@ def end_of_round_goals(request, pk):
         board.end_of_round_3_goal,
         board.end_of_round_4_goal
     ]:
-        goal.score = goal.calculate_score(board)
-        goal.save()
+        if goal:
+            goal.score = goal.calculate_score(board)
+            goal.save()
     return render(request, 'aviary/end_of_round_goals.html', {'board': board, 'EndRoundGoal': EndRoundGoal})
 
 def update_end_of_round_goals(request):
@@ -217,7 +218,7 @@ def update_board(request, pk):
                         junction = FoodJunction.objects.create(
                             card=new_bird
                         )
-                        junction.food.add(filtered_foods)
+                        junction.food.add(filtered_foods[0])
                     elif template and not template.costs_one_food:
                         for f in filtered_foods:
                             junction = FoodJunction.objects.create(

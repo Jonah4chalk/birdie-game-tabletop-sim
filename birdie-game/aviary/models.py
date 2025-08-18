@@ -74,13 +74,17 @@ class BirdCardTemplate(models.Model):
     ability_type = models.CharField(max_length=1, choices=ABILITY_TYPES, default='w')
     direction_facing = models.CharField(max_length=1, choices=FACING_DIRECTION, default='f')
     habitats = models.ManyToManyField(Habitat)
-    first_food = models.ForeignKey("Food", related_name="birdcard_template_first_food", default=None, on_delete=models.SET_NULL, null=True)
-    second_food = models.ForeignKey("Food", related_name="birdcard_template_second_food", default=None, on_delete=models.SET_NULL, null=True)
-    third_food = models.ForeignKey("Food", related_name="birdcard_template_third_food", default=None, on_delete=models.SET_NULL, null=True)
+    first_food = models.ForeignKey("Food", related_name="birdcard_template_first_food", default=None, on_delete=models.SET_NULL, null=True, blank=True)
+    second_food = models.ForeignKey("Food", related_name="birdcard_template_second_food", default=None, on_delete=models.SET_NULL, null=True, blank=True)
+    third_food = models.ForeignKey("Food", related_name="birdcard_template_third_food", default=None, on_delete=models.SET_NULL, null=True, blank=True)
     costs_one_food = models.BooleanField(default=False, help_text="Does this bird cost one food to play?")
 
     def __str__(self):
         return self.name
+    
+    class Meta:
+        ordering = ['name']
+
     
 # each field name should be the same as a field the BirdCard model
 class BoardUpdateForm(forms.Form):
@@ -204,107 +208,110 @@ class EndRoundGoal(models.Model):
     
     def calculate_score(self, board):
         score = 0
-        if self.goal == 'No Goal':
+        if self.goal == 'NG' or self.goal == 'No Goal':
             return 0
-        elif self.goal == 'Eggs in Forest':
+        elif self.goal == 'EF' or self.goal == 'Eggs in Forest':
             for bird in board.get_forest_birds():
                 score += bird.eggs
-        elif self.goal == 'Eggs in Grassland':
+        elif self.goal == 'EG' or self.goal == 'Eggs in Grassland':
             for bird in board.get_grassland_birds():
                 score += bird.eggs
-        elif self.goal == 'Eggs in Wetland':
+        elif self.goal == 'EW' or self.goal == 'Eggs in Wetland':
             for bird in board.get_wetland_birds():
                 score += bird.eggs
-        elif self.goal == 'Birds in Forest':
+        elif self.goal == 'BF' or self.goal == 'Birds in Forest':
             return len(board.get_forest_birds())
-        elif self.goal == 'Birds in Grassland':
+        elif self.goal == 'BG' or self.goal == 'Birds in Grassland':
             return len(board.get_grassland_birds())
-        elif self.goal == 'Birds in Wetland':
+        elif self.goal == 'BW' or self.goal == 'Birds in Wetland':
             return len(board.get_wetland_birds())
-        elif self.goal == 'Food Cost of Played Birds':
+        elif self.goal == 'BFC' or self.goal == 'Food Cost of Played Birds':
             for bird in board.get_all_birds():
                 score += len(FoodJunction.objects.filter(card=bird))
-        elif self.goal == 'Worms in Food Cost':
+        elif self.goal == 'WFC' or self.goal == 'Worms in Food Cost':
             for bird in board.get_all_birds():
                 foods = FoodJunction.objects.filter(card=bird).values_list('food__food_name', flat=True)
-                for f in foods:
+                filtered_foods = [f for f in foods if f is not None]
+                for f in filtered_foods:
                     if 'Worm' in f:
                         score += 1
-        elif self.goal == 'Cherries and Wheat in Food Cost':
+        elif self.goal == 'CWFC' or self.goal == 'Cherries and Wheat in Food Cost':
             for bird in board.get_all_birds():
                 foods = FoodJunction.objects.filter(card=bird).values_list('food__food_name', flat=True)
-                for f in foods:
+                filtered_foods = [f for f in foods if f is not None]
+                for f in filtered_foods:
                     if 'Cherry' in f or 'Wheat' in f:
                         score += 1
-        elif self.goal == 'Fish and Rats in Food Cost':
+        elif self.goal == 'FRFC' or self.goal == 'Fish and Rats in Food Cost':
             for bird in board.get_all_birds():
                 foods = FoodJunction.objects.filter(card=bird).values_list('food__food_name', flat=True)
-                for f in foods:
+                filtered_foods = [f for f in foods if f is not None]
+                for f in filtered_foods:
                     if 'Fish' in f or 'Rat' in f:
                         score += 1
-        elif self.goal == 'Birds with Tucked Cards':
+        elif self.goal == 'BTC' or self.goal == 'Birds with Tucked Cards':
             for bird in board.get_all_birds():
                 if bird.tucked_cards > 0:
                     score += 1
-        elif self.goal == 'Birds with Brown Power':
+        elif self.goal == 'BRB' or self.goal == 'Birds with Brown Power':
             for bird in board.get_all_birds():
                 if bird.ability_type == 'b':
                     score += 1
-        elif self.goal == 'Birds with White or No Power':
+        elif self.goal == 'WHB' or self.goal == 'Birds with White or No Power':
             for bird in board.get_all_birds():
                 if bird.ability_type == 'w' or bird.ability_type == 'n':
                     score += 1
-        elif self.goal == 'Eggs in Cavity Nests':
+        elif self.goal == 'ECVTY' or self.goal == 'Eggs in Cavity Nests':
             for bird in board.get_all_birds():
                 if bird.nest_type == 'c' or bird.nest_type == 'a':
                     score += bird.eggs
-        elif self.goal == 'Eggs in Bowl Nests':
+        elif self.goal == 'EBWL' or self.goal == 'Eggs in Bowl Nests':
             for bird in board.get_all_birds():
                 if bird.nest_type == 'b' or bird.nest_type == 'a':
                     score += bird.eggs
-        elif self.goal == 'Eggs in Stick Nests':
+        elif self.goal == 'ESTK' or self.goal == 'Eggs in Stick Nests':
             for bird in board.get_all_birds():
                 if bird.nest_type == 's' or bird.nest_type == 'a':
                     score += bird.eggs
-        elif self.goal == 'Eggs in Ground Nests':
+        elif self.goal == 'EGRD' or self.goal == 'Eggs in Ground Nests':
             for bird in board.get_all_birds():
                 if bird.nest_type == 'g' or bird.nest_type == 'a':
                     score += bird.eggs
-        elif self.goal == 'Cavity Nest Birds with Eggs':
+        elif self.goal == 'CVTYBE' or self.goal == 'Cavity Nest Birds with Eggs':
             for bird in board.get_all_birds():
                 if (bird.nest_type == 'c' or bird.nest_type == 'a') and bird.eggs > 0:
                     score += 1
-        elif self.goal == 'Bowl Nests Birds with Eggs':
+        elif self.goal == 'BWLBE' or self.goal == 'Bowl Nest Birds with Eggs':
             for bird in board.get_all_birds():
                 if (bird.nest_type == 'b' or bird.nest_type == 'a') and bird.eggs > 0:
                     score += 1
-        elif self.goal == 'Stick Nest Birds with Eggs':
+        elif self.goal == 'STKBE' or self.goal == 'Stick Nest Birds with Eggs':
             for bird in board.get_all_birds():
                 if (bird.nest_type == 's' or bird.nest_type == 'a') and bird.eggs > 0:
                     score += 1
-        elif self.goal == 'Ground Nest Birds with Eggs':
+        elif self.goal == 'GEDBE' or self.goal == 'Ground Nest Birds with Eggs':
             for bird in board.get_all_birds():
                 if (bird.nest_type == 'g' or bird.nest_type == 'a') and bird.eggs > 0:
                     score += 1
-        elif self.goal == 'Birds with No Eggs':
+        elif self.goal == 'BNE' or self.goal == 'Birds with No Eggs':
             for bird in board.get_all_birds():
                 if bird.eggs == 0:
                     score += 1
-        elif self.goal == 'Birds worth <4 points':
+        elif self.goal == 'BGTF' or self.goal == 'Birds worth <4 points':
             for bird in board.get_all_birds():
                 if bird.feathers < 4:
                     score += 1
-        elif self.goal == 'Birds worth >4 points':
+        elif self.goal == 'BLTF' or self.goal == 'Birds worth >4 points':
             for bird in board.get_all_birds():
                 if bird.feathers > 4:
                     score += 1
-        elif self.goal == 'Food in Personal Supply':
+        elif self.goal == 'FIPS' or self.goal == 'Food in Personal Supply':
             # placeholder
             score = 0
-        elif self.goal == 'Bird Cards in Hand':
+        elif self.goal == 'BIH' or self.goal == 'Bird Cards in Hand':
             # placeholder
             score = 0
-        elif self.goal == 'Sets of Eggs':
+        elif self.goal == 'SE' or self.goal == 'Sets of Eggs':
             forest_eggs = grassland_eggs = wetland_eggs = 0
             for forest_bird in board.get_forest_birds():
                 forest_eggs += forest_bird.eggs
@@ -313,27 +320,27 @@ class EndRoundGoal(models.Model):
             for wetland_bird in board.get_wetland_birds():
                 wetland_eggs += wetland_bird.eggs
             score = min(forest_eggs, grassland_eggs, wetland_eggs)
-        elif self.goal == 'Filled Columns':
+        elif self.goal == 'FC' or self.goal == 'Filled Columns':
             forest_birds = board.get_forest_birds()
             grassland_birds = board.get_grassland_birds()
             wetland_birds = board.get_wetland_birds()
             score = min(len(forest_birds), len(grassland_birds), len(wetland_birds))
-        elif self.goal == 'Birds in one Row':
+        elif self.goal == 'BIAR' or self.goal == 'Birds in one Row':
             forest_birds = board.get_forest_birds()
             grassland_birds = board.get_grassland_birds()
             wetland_birds = board.get_wetland_birds()
             score = max(len(forest_birds), len(grassland_birds), len(wetland_birds))
-        elif self.goal == 'Number of Played Birds':
+        elif self.goal == 'PLAYB' or self.goal == 'Number of Played Birds':
             score = len(board.get_all_birds())
-        elif self.goal == 'Beaks Pointing Right':
+        elif self.goal == 'BPR' or self.goal == 'Beaks Pointing Right':
             for bird in board.get_all_birds():
                 if bird.direction_facing == 'r':
                     score += 1
-        elif self.goal == 'Beaks Pointing Left':
+        elif self.goal == 'BPL' or self.goal == 'Beaks Pointing Left':
             for bird in board.get_all_birds():
                 if bird.direction_facing == 'l':
                     score += 1
-        elif self.goal == 'Cubes on "Play a Bird"':
+        elif self.goal == 'CPLAYB' or self.goal == 'Cubes on \"Play a Bird\"':
             # placeholder
             score = 0
         else:

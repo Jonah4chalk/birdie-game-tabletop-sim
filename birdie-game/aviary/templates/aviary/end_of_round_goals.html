@@ -39,7 +39,11 @@
             <label for="round-2">Round 2</label>
             <select id="round-2" name="round-2">
                 {% for goal in EndRoundGoal.GOALS.items %}
-                    <option value="{{ goal.0 }}" {% if board.end_of_round_2_goal and board.end_of_round_2_goal.goal == goal %}selected{% endif %}>
+                    {% if board.end_of_round_2_goal and board.end_of_round_2_goal.goal == goal.1 %}
+                        <option value="{{ goal.0 }}" selected>
+                    {% else %}
+                        <option value="{{ goal.0 }}">
+                    {% endif %}
                         {{ goal.1 }}
                     </option>
                 {% endfor %}
@@ -53,7 +57,11 @@
             <label for="round-3">Round 3</label>
             <select id="round-3" name="round-3">
                 {% for goal in EndRoundGoal.GOALS.items %}
-                    <option value="{{ goal.0 }}" {% if board.end_of_round_3_goal and board.end_of_round_3_goal.goal == goal %}selected{% endif %}>
+                    {% if board.end_of_round_3_goal and board.end_of_round_3_goal.goal == goal.1 %}
+                        <option value="{{ goal.0 }}" selected>
+                    {% else %}
+                        <option value="{{ goal.0 }}">
+                    {% endif %}
                         {{ goal.1 }}
                     </option>
                 {% endfor %}
@@ -67,7 +75,11 @@
             <label for="round-4">Round 4</label>
             <select id="round-4" name="round-4">
                 {% for goal in EndRoundGoal.GOALS.items %}
-                    <option value="{{ goal.0 }}" {% if board.end_of_round_4_goal and board.end_of_round_4_goal.goal == goal %}selected{% endif %}>
+                    {% if board.end_of_round_4_goal and board.end_of_round_4_goal.goal == goal.1 %}
+                        <option value="{{ goal.0 }}" selected>
+                    {% else %}
+                        <option value="{{ goal.0 }}">
+                    {% endif %}
                         {{ goal.1 }}
                     </option>
                 {% endfor %}
