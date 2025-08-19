@@ -451,7 +451,7 @@ class BonusCard(models.Model):
         count = 0
         if self.bonus == 'No Bonus':
             return 0
-        elif self.bonus == 'Forester':
+        elif self.bonus == 'Forester' or self.bonus == 'Birds that can only live in the forest':
             forest = Habitat.objects.get(habitat_name='Forest')
             grassland = Habitat.objects.get(habitat_name='Grassland')
             wetland = Habitat.objects.get(habitat_name='Wetland')
@@ -462,7 +462,7 @@ class BonusCard(models.Model):
                 score += 8
             elif count >= 3:
                 score += 4
-        elif self.bonus == 'Prairie Manager':
+        elif self.bonus == 'Prairie Manager' or self.bonus == 'Birds that can only live in the grassland':
             forest = Habitat.objects.get(habitat_name='Forest')
             grassland = Habitat.objects.get(habitat_name='Grassland')
             wetland = Habitat.objects.get(habitat_name='Wetland')
@@ -473,7 +473,7 @@ class BonusCard(models.Model):
                 score += 8
             elif count >= 2:
                 score += 3
-        elif self.bonus == 'Wetland Scientist':
+        elif self.bonus == 'Wetland Scientist' or self.bonus == 'Birds that can only live in the wetland':
             forest = Habitat.objects.get(habitat_name='Forest')
             grassland = Habitat.objects.get(habitat_name='Grassland')
             wetland = Habitat.objects.get(habitat_name='Wetland')
@@ -484,7 +484,7 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 3:
                 score += 3
-        elif self.bonus == 'Bird Feeder':
+        elif self.bonus == 'Bird Feeder' or self.bonus == 'Birds that eat wheat':
             for bird in board.get_all_birds():
                 if FoodJunction.objects.filter(card=bird, food__food_name='Wheat').exists():
                     count += 1
@@ -492,12 +492,12 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 5:
                 score += 3
-        elif self.bonus == 'Food Web Expert':
+        elif self.bonus == 'Food Web Expert' or self.bonus == 'Birds that can only eat worms':
             for bird in board.get_all_birds():
                 if FoodJunction.objects.filter(card=bird, food__food_name='Worm').exists() and not FoodJunction.objects.filter(card=bird, food__food_name='Fish').exists() and not FoodJunction.objects.filter(card=bird, food__food_name='Cherry').exists() and not FoodJunction.objects.filter(card=bird, food__food_name='Rat').exists() and not FoodJunction.objects.filter(card=bird, food__food_name='Nectar').exists() and not FoodJunction.objects.filter(card=bird, food__food_name='Wheat').exists() and not FoodJunction.objects.filter(card=bird, food__food_name='Wild').exists():
                     count += 1
             score += count * 2
-        elif self.bonus == 'Fishery Manager':
+        elif self.bonus == 'Fishery Manager' or self.bonus == 'Birds that eat fish':
             for bird in board.get_all_birds():
                 if FoodJunction.objects.filter(card=bird, food__food_name='Fish').exists():
                     count += 1
@@ -505,17 +505,17 @@ class BonusCard(models.Model):
                 score += 8
             elif count >= 2:
                 score += 3
-        elif self.bonus == 'Omnivore Expert':
+        elif self.bonus == 'Omnivore Expert' or self.bonus == 'Birds that eat wild':
             for bird in board.get_all_birds():
                 if FoodJunction.objects.filter(card=bird, food__food_name='Wild').exists():
                     count += 1
             score += count * 2
-        elif self.bonus == 'Rodentologist':
+        elif self.bonus == 'Rodentologist' or self.bonus == 'Birds that eat rats':
             for bird in board.get_all_birds():
                 if FoodJunction.objects.filter(card=bird, food__food_name='Rat').exists():
                     count += 1
             score += count * 2
-        elif self.bonus == 'Viticulturalist':
+        elif self.bonus == 'Viticulturalist' or self.bonus == 'Birds that eat cherries':
             for bird in board.get_all_birds():
                 if FoodJunction.objects.filter(card=bird, food__food_name='Cherry').exists():
                     count += 1
@@ -523,7 +523,7 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 2:
                 score += 3
-        elif self.bonus == 'Anatomist':
+        elif self.bonus == 'Anatomist' or self.bonus == 'Birds with body parts in their names':
             for bird in board.get_all_birds():
                 if 'back' in bird.name.lower() or 'beak' in bird.name.lower() or 'belly' in bird.name.lower() or 'bill' in bird.name.lower() or 'breast' in bird.name.lower() or 'cap' in bird.name.lower() or 'chin' in bird.name.lower() or 'collar' in bird.name.lower() or 'crest' in bird.name.lower() or 'crown' in bird.name.lower() or 'eye' in bird.name.lower() or 'face' in bird.name.lower() or 'head' in bird.name.lower() or 'leg' in bird.name.lower() or 'neck' in bird.name.lower() or 'rump' in bird.name.lower() or 'shoulder' in bird.name.lower() or 'throat' in bird.name.lower() or 'toe' in bird.name.lower() or 'wing' in bird.name.lower():
                     count += 1
@@ -531,7 +531,7 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 2:
                 score += 3
-        elif self.bonus == 'Cartographer':
+        elif self.bonus == 'Cartographer' or self.bonus == 'Birds with geographic terms in their names':
             for bird in board.get_all_birds():
                 if 'american' in bird.name.lower() or 'atlantic' in bird.name.lower() or 'baltimore' in bird.name.lower() or 'california' in bird.name.lower() or 'canada' in bird.name.lower() or 'carolina' in bird.name.lower() or 'chihuahua' in bird.name.lower() or 'eastern' in bird.name.lower() or 'inca' in bird.name.lower() or 'kentucky' in bird.name.lower() or 'mississippi' in bird.name.lower() or 'mountain' in bird.name.lower() or 'northern' in bird.name.lower() or 'sandhill' in bird.name.lower() or 'savannah' in bird.name.lower() or 'western' in bird.name.lower() or 'eurasian' in bird.name.lower() or 'european' in bird.name.lower() or 'corsican' in bird.name.lower() or 'moor' in bird.name.lower() or 'prairie' in bird.name.lower():
                     count += 1
@@ -539,12 +539,12 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 2:
                 score += 3
-        elif self.bonus == 'Historian':
+        elif self.bonus == 'Historian' or self.bonus == 'Birds named after a person':
             for bird in board.get_all_birds():
                 if '\'s' in bird.name:
                     count += 1
             score += count * 2
-        elif self.bonus == 'Photographer':
+        elif self.bonus == 'Photographer' or self.bonus == 'Birds with a color in their name':
             for bird in board.get_all_birds():
                 if 'ash' in bird.name.lower() or 'black' in bird.name.lower() or 'blue' in bird.name.lower() or 'brown' in bird.name.lower() or 'bronze' in bird.name.lower() or 'cerulean' in bird.name.lower() or 'chestnut' in bird.name.lower() or 'ferruginous' in bird.name.lower() or 'gold' in bird.name.lower() or 'gray' in bird.name.lower() or 'green' in bird.name.lower() or 'indigo' in bird.name.lower() or 'lazuli' in bird.name.lower() or 'purple' in bird.name.lower() or 'red' in bird.name.lower() or 'rose' in bird.name.lower() or 'roseate' in bird.name.lower() or 'ruby' in bird.name.lower() or 'ruddy' in bird.name.lower() or 'rufous' in bird.name.lower() or 'snowy' in bird.name.lower() or 'white' in bird.name.lower() or 'yellow' in bird.name.lower():
                     count += 1
@@ -552,12 +552,12 @@ class BonusCard(models.Model):
                 score += 6
             elif count >= 4:
                 score += 3
-        elif self.bonus == 'Breeding Manager':
+        elif self.bonus == 'Breeding Manager' or self.bonus == 'Birds that have at least 4 eggs':
             for bird in board.get_all_birds():
                 if bird.eggs >= 4:
                     count += 1
             score += count
-        elif self.bonus == 'Oologist':
+        elif self.bonus == 'Oologist' or self.bonus == 'Birds that have at least 1 egg':
             for bird in board.get_all_birds():
                 if bird.eggs >= 1:
                     count += 1
@@ -565,7 +565,7 @@ class BonusCard(models.Model):
                 score += 6
             elif count >= 7:
                 score += 3
-        elif self.bonus == 'Enclosure Builder':
+        elif self.bonus == 'Enclosure Builder' or self.bonus == 'Birds with ground nests':
             for bird in board.get_all_birds():
                 if bird.nest_type == 'g' or bird.nest_type == 'a':
                     count += 1
@@ -573,7 +573,7 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 4:
                 score += 4
-        elif self.bonus == 'Nest Box Builder':
+        elif self.bonus == 'Nest Box Builder' or self.bonus == 'Birds with cavity nests':
             for bird in board.get_all_birds():
                 if bird.nest_type == 'c' or bird.nest_type == 'a':
                     count += 1
@@ -581,7 +581,7 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 4:
                 score += 4
-        elif self.bonus == 'Platform Builder':
+        elif self.bonus == 'Platform Builder' or self.bonus == 'Birds with stick nests':
             for bird in board.get_all_birds():
                 if bird.nest_type == 's' or bird.nest_type == 'a':
                     count += 1
@@ -589,7 +589,7 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 4:
                 score += 4
-        elif self.bonus == 'Wildlife Gardener':
+        elif self.bonus == 'Wildlife Gardener' or self.bonus == 'Birds with bowl nests':
             for bird in board.get_all_birds():
                 if bird.nest_type == 'b' or bird.nest_type == 'a':
                     count += 1
@@ -597,7 +597,7 @@ class BonusCard(models.Model):
                 score += 7
             elif count >= 4:
                 score += 4
-        elif self.bonus == 'Backyard Birder':
+        elif self.bonus == 'Backyard Birder' or self.bonus == 'Birds worth less than 4 points':
             for bird in board.get_all_birds():
                 if bird.feathers < 4:
                     count += 1
@@ -605,7 +605,7 @@ class BonusCard(models.Model):
                 score += 6
             elif count >= 5:
                 score += 3
-        elif self.bonus == 'Passerine Specialist':
+        elif self.bonus == 'Passerine Specialist' or self.bonus == 'Birds with wingspan 30cm or less':
             for bird in board.get_all_birds():
                 if bird.wingspan <= 30:
                     count += 1
@@ -613,7 +613,7 @@ class BonusCard(models.Model):
                 score += 6
             elif count >= 4:
                 score += 3
-        elif self.bonus == 'Large Bird Specialist':
+        elif self.bonus == 'Large Bird Specialist' or self.bonus == 'Birds with wingspan more than 65cm':
             for bird in board.get_all_birds():
                 if bird.wingspan >= 65:
                     count += 1
@@ -621,23 +621,23 @@ class BonusCard(models.Model):
                 score += 6
             elif count >= 4:
                 score += 3
-        elif self.bonus == 'Bird Counter':
+        elif self.bonus == 'Bird Counter' or self.bonus == 'Birds with a tucking power':
             for bird in board.get_all_birds():
                 if "[Tucky]" in bird.ability_desc:
                     count += 1
             score += count * 2
-        elif self.bonus == 'Falconer':
+        elif self.bonus == 'Falconer' or self.bonus == 'Birds with a death power':
             for bird in board.get_all_birds():
                 if "[Death]" in bird.ability_desc:
                     count += 1
             score += count * 2
-        elif self.bonus == 'Ecologist':
+        elif self.bonus == 'Ecologist' or self.bonus == 'Birds in your habitat with the fewest birds':
             forest_birds = board.get_forest_birds()
             grassland_birds = board.get_grassland_birds()
             wetland_birds = board.get_wetland_birds()
             count = min(len(forest_birds), len(grassland_birds), len(wetland_birds))
             score += count * 2
-        elif self.bonus == 'Visionary Leader':
+        elif self.bonus == 'Visionary Leader' or self.bonus == 'Bird cards in hand at the end of the game':
             # placeholder
             score = 0
         else:
