@@ -13,6 +13,9 @@
         <a href="{% url 'update_board' board.pk %}" class="button" id="edit">Edit Board</a>
         <a href="{% url 'end_of_round_goals' board.pk %}" class="button" id="round-goals">End of Round Goals</a>
     </div>
+    <div class="total-score-display">
+        Total Score: {{ board.total_score }}
+    </div>
     <div class="board">
         <div class="habitat" id="play-a-bird">
             <div class="cubes" id="cubes-play-a-bird">{{ board.play_a_bird_cubes }}</div>

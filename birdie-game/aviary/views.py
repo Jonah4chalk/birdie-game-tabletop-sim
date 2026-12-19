@@ -64,6 +64,11 @@ class BirdAddView(UpdateView):
     def get_success_url(self) -> str:
         board_pk = self.kwargs["pk"]
         return reverse_lazy("board", kwargs={"pk": board_pk})
+    
+class HandForm(forms.ModelForm):
+    class Meta:
+        model = Board
+        fields = ['hand']
 
 def create_board(request):
     new_board = Board.objects.create()
@@ -93,37 +98,37 @@ def update_end_of_round_goals(request):
         try:
             board = Board.objects.get(pk=board_id)
 
-            if 'round-1' in rounds:
-                board.end_of_round_1_goal.goal = EndRoundGoal.GOALS[goals[0]]
-                board.end_of_round_1_goal.score = board.end_of_round_1_goal.calculate_score(board)
-                board.end_of_round_1_goal.save()
-            elif 'round-2' in rounds:
-                board.end_of_round_2_goal.goal = EndRoundGoal.GOALS[goals[1]]
-                board.end_of_round_2_goal.score = board.end_of_round_2_goal.calculate_score(board)
-                board.end_of_round_2_goal.save()
-            elif 'round-3' in rounds:
-                board.end_of_round_3_goal.goal = EndRoundGoal.GOALS[goals[2]]
-                board.end_of_round_3_goal.score = board.end_of_round_3_goal.calculate_score(board)
-                board.end_of_round_3_goal.save()
-            elif 'round-4' in rounds:
-                board.end_of_round_4_goal.goal = EndRoundGoal.GOALS[goals[3]]
-                board.end_of_round_4_goal.score = board.end_of_round_4_goal.calculate_score(board)
-                board.end_of_round_4_goal.save()
+            round_goals = (
+                ('round-1', 0, 'end_of_round_1_goal'),
+                ('round-2', 1, 'end_of_round_2_goal'),
+                ('round-3', 2, 'end_of_round_3_goal'),
+                ('round-4', 3, 'end_of_round_4_goal'),
+            )
+            for round_name, goal_index, field_name in round_goals:
+                if round_name not in rounds:
+                    continue
+                goal = getattr(board, field_name)
+                if goal is None:
+                    goal = EndRoundGoal()
+                    setattr(board, field_name, goal)
+                goal.goal = EndRoundGoal.GOALS[goals[goal_index]]
+                goal.score = goal.calculate_score(board)
+                goal.save()
 
             board.save()
             return JsonResponse({
                 'status': 'success',
                 'goals': [
-                    board.end_of_round_1_goal.goal,
-                    board.end_of_round_2_goal.goal, 
-                    board.end_of_round_3_goal.goal,
-                    board.end_of_round_4_goal.goal
+                    board.end_of_round_1_goal.goal if board.end_of_round_1_goal else "Goal Not Set",
+                    board.end_of_round_2_goal.goal if board.end_of_round_2_goal else "Goal Not Set", 
+                    board.end_of_round_3_goal.goal if board.end_of_round_3_goal else "Goal Not Set",
+                    board.end_of_round_4_goal.goal if board.end_of_round_4_goal else "Goal Not Set"
                 ],
                 'scores': [
-                    board.end_of_round_1_goal.score,
-                    board.end_of_round_2_goal.score,
-                    board.end_of_round_3_goal.score,
-                    board.end_of_round_4_goal.score
+                    board.end_of_round_1_goal.score if board.end_of_round_1_goal else 0,
+                    board.end_of_round_2_goal.score if board.end_of_round_2_goal else 0,
+                    board.end_of_round_3_goal.score if board.end_of_round_3_goal else 0,
+                    board.end_of_round_4_goal.score if board.end_of_round_4_goal else 0
                 ]
             })
 
@@ -306,3 +311,14 @@ def edit_nectar_count(request):
         )
     else:
         return JsonResponse({'status': 'error', 'message': 'Invalid request method: ' + request.method}, status=400)
+    
+def edit_hand(request, pk):
+    board = get_object_or_404(Board, pk=pk)
+    if request.method == "POST":
+        form = HandForm(request.POST, instance=board)
+        if form.is_valid():
+            form.save()
+            return redirect('board', pk=board.pk)
+    else:
+        form = HandForm(instance=board)
+    return render(request, 'aviary/edit_hand.html', {'form': form, 'board': board})

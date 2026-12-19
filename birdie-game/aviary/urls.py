@@ -19,4 +19,5 @@ urlpatterns = [
     path('board/<pk>/bonus-cards/add/', views.add_bonus_card, name='add_bonus_card'),
     path('board/<board_pk>/bonus-cards/<card_pk>/delete/', views.delete_bonus_card, name='delete_bonus_card'),
     path('board/bonus-cards/update', views.update_bonus_card, name='update_bonus_card'),
+    path('board/<int:pk>/hand', views.edit_hand, name="edit_hand"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

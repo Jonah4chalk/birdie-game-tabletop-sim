@@ -30,9 +30,7 @@
                     </option>
                 {% endfor %}
             </select>
-            {% if board.end_of_round_1_goal %}
-                <h3 class="round-display" id="round-1-display">{{ board.end_of_round_1_goal.get_goal_display }}</h3>
-            {% endif %}
+            <h3 class="round-display" id="round-1-display">{% if board.end_of_round_1_goal %}{{ board.end_of_round_1_goal.get_goal_display }}{% else %}Goal Not Set{% endif %}</h3>
             <h3 class="round-score" id="round-1-score">Score: {{ board.end_of_round_1_goal.score }}</h3>
         </div>
         <div class="round">
@@ -48,9 +46,7 @@
                     </option>
                 {% endfor %}
             </select>
-            {% if board.end_of_round_2_goal %}
-                <h3 class="round-display" id="round-2-display">{{ board.end_of_round_2_goal.get_goal_display }}</h3>
-            {% endif %}
+            <h3 class="round-display" id="round-2-display">{% if board.end_of_round_2_goal %}{{ board.end_of_round_2_goal.get_goal_display }}{% else %}Goal Not Set{% endif %}</h3>
             <h3 class="round-score" id="round-2-score">Score: {{ board.end_of_round_2_goal.score }}</h3>
         </div> 
         <div class="round">
@@ -66,9 +62,7 @@
                     </option>
                 {% endfor %}
             </select>
-            {% if board.end_of_round_3_goal %}
-                <h3 class="round-display" id="round-3-display">{{ board.end_of_round_3_goal.get_goal_display }}</h3>
-            {% endif %}
+            <h3 class="round-display" id="round-3-display">{% if board.end_of_round_3_goal %}{{ board.end_of_round_3_goal.get_goal_display }}{% else %}Goal Not Set{% endif %}</h3>
             <h3 class="round-score" id="round-3-score">Score: {{ board.end_of_round_3_goal.score }}</h3>
         </div>
         <div class="round">
@@ -84,9 +78,7 @@
                     </option>
                 {% endfor %}
             </select>
-            {% if board.end_of_round_4_goal %}
-                <h3 class="round-display" id="round-4-display">{{ board.end_of_round_4_goal.get_goal_display }}</h3>
-            {% endif %}
+            <h3 class="round-display" id="round-4-display">{% if board.end_of_round_4_goal %}{{ board.end_of_round_4_goal.get_goal_display }}{% else %}Goal Not Set{% endif %}</h3>
             <h3 class="round-score" id="round-4-score">Score: {{ board.end_of_round_4_goal.score }}</h3>
         </div>
 
@@ -156,4 +148,3 @@
         </script>
     </div>
 </body>
-

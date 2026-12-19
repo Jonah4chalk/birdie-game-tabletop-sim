@@ -37,7 +37,7 @@ class FoodJunction(models.Model):
 class BirdCardTemplate(models.Model):
     """
     This is a template model for BirdCard.
-    It is used to create the BirdCard model with the necessary fields.
+    It is used to create BirdCard models with the uneditable fields that form said bird's identity.
     """
     # nest types
     NEST_TYPES = (
@@ -88,23 +88,23 @@ class BirdCardTemplate(models.Model):
     
 # each field name should be the same as a field the BirdCard model
 class BoardUpdateForm(forms.Form):
-    forest_1 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Forest Bird 1")
-    forest_2 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Forest Bird 2")
-    forest_3 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Forest Bird 3")
-    forest_4 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Forest Bird 4")
-    forest_5 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Forest Bird 5")
+    forest_1 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Forest Bird 1")
+    forest_2 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Forest Bird 2")
+    forest_3 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Forest Bird 3")
+    forest_4 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Forest Bird 4")
+    forest_5 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Forest Bird 5")
 
-    grassland_1 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Grassland Bird 1")
-    grassland_2 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Grassland Bird 2")
-    grassland_3 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Grassland Bird 3")
-    grassland_4 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Grassland Bird 4")
-    grassland_5 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Grassland Bird 5")
+    grassland_1 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Grassland Bird 1")
+    grassland_2 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Grassland Bird 2")
+    grassland_3 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Grassland Bird 3")
+    grassland_4 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Grassland Bird 4")
+    grassland_5 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Grassland Bird 5")
 
-    wetland_1 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Wetland Bird 1")
-    wetland_2 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Wetland Bird 2")
-    wetland_3 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Wetland Bird 3")
-    wetland_4 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Wetland Bird 4")
-    wetland_5 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all(), required=False, label="Wetland Bird 5")
+    wetland_1 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Wetland Bird 1")
+    wetland_2 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Wetland Bird 2")
+    wetland_3 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Wetland Bird 3")
+    wetland_4 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Wetland Bird 4")
+    wetland_5 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Wetland Bird 5")
 
 class BirdCard(models.Model):
     # nest types
@@ -207,207 +207,104 @@ class EndRoundGoal(models.Model):
         return self.goal
     
     def calculate_score(self, board):
-        score = 0
-        if self.goal == 'NG' or self.goal == 'No Goal':
+        goal = self.GOALS.get(self.goal, self.goal)
+        if self.goal in ('GEDBE', 'GRDBE'):
+            goal = 'Ground Nest Birds with Eggs'
+        birds = board.get_all_birds()
+
+        habitat_goals = {
+            'Eggs in Forest': board.get_forest_birds,
+            'Eggs in Grassland': board.get_grassland_birds,
+            'Eggs in Wetland': board.get_wetland_birds,
+            'Birds in Forest': board.get_forest_birds,
+            'Birds in Grassland': board.get_grassland_birds,
+            'Birds in Wetland': board.get_wetland_birds,
+        }
+        if goal in habitat_goals:
+            habitat = habitat_goals[goal]()
+            return sum(bird.eggs for bird in habitat) if goal.startswith('Eggs') else len(habitat)
+
+        if goal == 'No Goal':
             return 0
-        elif self.goal == 'EF' or self.goal == 'Eggs in Forest':
-            for bird in board.get_forest_birds():
-                score += bird.eggs
-        elif self.goal == 'EG' or self.goal == 'Eggs in Grassland':
-            for bird in board.get_grassland_birds():
-                score += bird.eggs
-        elif self.goal == 'EW' or self.goal == 'Eggs in Wetland':
-            for bird in board.get_wetland_birds():
-                score += bird.eggs
-        elif self.goal == 'BF' or self.goal == 'Birds in Forest':
-            return len(board.get_forest_birds())
-        elif self.goal == 'BG' or self.goal == 'Birds in Grassland':
-            return len(board.get_grassland_birds())
-        elif self.goal == 'BW' or self.goal == 'Birds in Wetland':
-            return len(board.get_wetland_birds())
-        elif self.goal == 'BFC' or self.goal == 'Food Cost of Played Birds':
-            for bird in board.get_all_birds():
-                score += len(FoodJunction.objects.filter(card=bird))
-        elif self.goal == 'WFC' or self.goal == 'Worms in Food Cost':
-            for bird in board.get_all_birds():
-                foods = FoodJunction.objects.filter(card=bird).values_list('food__food_name', flat=True)
-                filtered_foods = [f for f in foods if f is not None]
-                for f in filtered_foods:
-                    if 'Worm' in f:
-                        score += 1
-        elif self.goal == 'CWFC' or self.goal == 'Cherries and Wheat in Food Cost':
-            for bird in board.get_all_birds():
-                foods = FoodJunction.objects.filter(card=bird).values_list('food__food_name', flat=True)
-                filtered_foods = [f for f in foods if f is not None]
-                for f in filtered_foods:
-                    if 'Cherry' in f or 'Wheat' in f:
-                        score += 1
-        elif self.goal == 'FRFC' or self.goal == 'Fish and Rats in Food Cost':
-            for bird in board.get_all_birds():
-                foods = FoodJunction.objects.filter(card=bird).values_list('food__food_name', flat=True)
-                filtered_foods = [f for f in foods if f is not None]
-                for f in filtered_foods:
-                    if 'Fish' in f or 'Rat' in f:
-                        score += 1
-        elif self.goal == 'BTC' or self.goal == 'Birds with Tucked Cards':
-            for bird in board.get_all_birds():
-                if bird.tucked_cards > 0:
-                    score += 1
-        elif self.goal == 'BRB' or self.goal == 'Birds with Brown Power':
-            for bird in board.get_all_birds():
-                if bird.ability_type == 'b':
-                    score += 1
-        elif self.goal == 'WHB' or self.goal == 'Birds with White or No Power':
-            for bird in board.get_all_birds():
-                if bird.ability_type == 'w' or bird.ability_type == 'n':
-                    score += 1
-        elif self.goal == 'ECVTY' or self.goal == 'Eggs in Cavity Nests':
-            for bird in board.get_all_birds():
-                if bird.nest_type == 'c' or bird.nest_type == 'a':
-                    score += bird.eggs
-        elif self.goal == 'EBWL' or self.goal == 'Eggs in Bowl Nests':
-            for bird in board.get_all_birds():
-                if bird.nest_type == 'b' or bird.nest_type == 'a':
-                    score += bird.eggs
-        elif self.goal == 'ESTK' or self.goal == 'Eggs in Stick Nests':
-            for bird in board.get_all_birds():
-                if bird.nest_type == 's' or bird.nest_type == 'a':
-                    score += bird.eggs
-        elif self.goal == 'EGRD' or self.goal == 'Eggs in Ground Nests':
-            for bird in board.get_all_birds():
-                if bird.nest_type == 'g' or bird.nest_type == 'a':
-                    score += bird.eggs
-        elif self.goal == 'CVTYBE' or self.goal == 'Cavity Nest Birds with Eggs':
-            for bird in board.get_all_birds():
-                if (bird.nest_type == 'c' or bird.nest_type == 'a') and bird.eggs > 0:
-                    score += 1
-        elif self.goal == 'BWLBE' or self.goal == 'Bowl Nest Birds with Eggs':
-            for bird in board.get_all_birds():
-                if (bird.nest_type == 'b' or bird.nest_type == 'a') and bird.eggs > 0:
-                    score += 1
-        elif self.goal == 'STKBE' or self.goal == 'Stick Nest Birds with Eggs':
-            for bird in board.get_all_birds():
-                if (bird.nest_type == 's' or bird.nest_type == 'a') and bird.eggs > 0:
-                    score += 1
-        elif self.goal == 'GEDBE' or self.goal == 'Ground Nest Birds with Eggs':
-            for bird in board.get_all_birds():
-                if (bird.nest_type == 'g' or bird.nest_type == 'a') and bird.eggs > 0:
-                    score += 1
-        elif self.goal == 'BNE' or self.goal == 'Birds with No Eggs':
-            for bird in board.get_all_birds():
-                if bird.eggs == 0:
-                    score += 1
-        elif self.goal == 'BGTF' or self.goal == 'Birds worth <4 points':
-            for bird in board.get_all_birds():
-                if bird.feathers < 4:
-                    score += 1
-        elif self.goal == 'BLTF' or self.goal == 'Birds worth >4 points':
-            for bird in board.get_all_birds():
-                if bird.feathers > 4:
-                    score += 1
-        elif self.goal == 'FIPS' or self.goal == 'Food in Personal Supply':
-            # placeholder
-            score = 0
-        elif self.goal == 'BIH' or self.goal == 'Bird Cards in Hand':
-            # placeholder
-            score = 0
-        elif self.goal == 'SE' or self.goal == 'Sets of Eggs':
-            forest_eggs = grassland_eggs = wetland_eggs = 0
-            for forest_bird in board.get_forest_birds():
-                forest_eggs += forest_bird.eggs
-            for grassland_bird in board.get_grassland_birds():
-                grassland_eggs += grassland_bird.eggs
-            for wetland_bird in board.get_wetland_birds():
-                wetland_eggs += wetland_bird.eggs
-            score = min(forest_eggs, grassland_eggs, wetland_eggs)
-        elif self.goal == 'FC' or self.goal == 'Filled Columns':
-            forest_birds = board.get_forest_birds()
-            grassland_birds = board.get_grassland_birds()
-            wetland_birds = board.get_wetland_birds()
-            score = min(len(forest_birds), len(grassland_birds), len(wetland_birds))
-        elif self.goal == 'BIAR' or self.goal == 'Birds in one Row':
-            forest_birds = board.get_forest_birds()
-            grassland_birds = board.get_grassland_birds()
-            wetland_birds = board.get_wetland_birds()
-            score = max(len(forest_birds), len(grassland_birds), len(wetland_birds))
-        elif self.goal == 'PLAYB' or self.goal == 'Number of Played Birds':
-            score = len(board.get_all_birds())
-        elif self.goal == 'BPR' or self.goal == 'Beaks Pointing Right':
-            for bird in board.get_all_birds():
-                if bird.direction_facing == 'r':
-                    score += 1
-        elif self.goal == 'BPL' or self.goal == 'Beaks Pointing Left':
-            for bird in board.get_all_birds():
-                if bird.direction_facing == 'l':
-                    score += 1
-        elif self.goal == 'CPLAYB' or self.goal == 'Cubes on \"Play a Bird\"':
-            # placeholder
-            score = 0
-        else:
-            raise ValidationError("Invalid goal")
-        return score
+        if goal == 'Food Cost of Played Birds':
+            cost = 0
+            for bird in birds:
+                food_choices = [
+                    getattr(bird, 'first_food', None),
+                    getattr(bird, 'second_food', None),
+                    getattr(bird, 'third_food', None),
+                ]
+                food_choices = [food for food in food_choices if food is not None]
+                if food_choices:
+                    cost += 1 if getattr(bird, 'costs_one_food', False) else len(set(food.pk for food in food_choices))
+                else:
+                    cost += sum(
+                        junction.food.count()
+                        for junction in FoodJunction.objects.filter(card=bird)
+                    )
+            return cost
 
-    
-class Board(models.Model):
-    forest_nectar = models.PositiveIntegerField(default=0)
-    forest_1 = models.ForeignKey("BirdCard", related_name="Forest1", on_delete=models.SET_NULL, null=True, blank=True)
-    forest_2 = models.ForeignKey("BirdCard", related_name="Forest2", on_delete=models.SET_NULL, null=True, blank=True)
-    forest_3 = models.ForeignKey("BirdCard", related_name="Forest3", on_delete=models.SET_NULL, null=True, blank=True)
-    forest_4 = models.ForeignKey("BirdCard", related_name="Forest4", on_delete=models.SET_NULL, null=True, blank=True)
-    forest_5 = models.ForeignKey("BirdCard", related_name="Forest5", on_delete=models.SET_NULL, null=True, blank=True)
-    grassland_nectar = models.PositiveIntegerField(default=0)
-    grassland_1 = models.ForeignKey("BirdCard", related_name="Grassland1", on_delete=models.SET_NULL, null=True, blank=True)
-    grassland_2 = models.ForeignKey("BirdCard", related_name="Grassland2", on_delete=models.SET_NULL, null=True, blank=True)
-    grassland_3 = models.ForeignKey("BirdCard", related_name="Grassland3", on_delete=models.SET_NULL, null=True, blank=True)
-    grassland_4 = models.ForeignKey("BirdCard", related_name="Grassland4", on_delete=models.SET_NULL, null=True, blank=True)
-    grassland_5 = models.ForeignKey("BirdCard", related_name="Grassland5", on_delete=models.SET_NULL, null=True, blank=True)
-    wetland_nectar = models.PositiveIntegerField(default=0)
-    wetland_1 = models.ForeignKey("BirdCard", related_name="Wetland1", on_delete=models.SET_NULL, null=True, blank=True)
-    wetland_2 = models.ForeignKey("BirdCard", related_name="Wetland2", on_delete=models.SET_NULL, null=True, blank=True)
-    wetland_3 = models.ForeignKey("BirdCard", related_name="Wetland3", on_delete=models.SET_NULL, null=True, blank=True)
-    wetland_4 = models.ForeignKey("BirdCard", related_name="Wetland4", on_delete=models.SET_NULL, null=True, blank=True)
-    wetland_5 = models.ForeignKey("BirdCard", related_name="Wetland5", on_delete=models.SET_NULL, null=True, blank=True)
-    end_of_round_1_goal = models.ForeignKey("EndRoundGoal", related_name="EndRoundGoal1", on_delete=models.SET_NULL, null=True, blank=True) 
-    end_of_round_2_goal = models.ForeignKey("EndRoundGoal", related_name="EndRoundGoal2", on_delete=models.SET_NULL, null=True, blank=True) 
-    end_of_round_3_goal = models.ForeignKey("EndRoundGoal", related_name="EndRoundGoal3", on_delete=models.SET_NULL, null=True, blank=True) 
-    end_of_round_4_goal = models.ForeignKey("EndRoundGoal", related_name="EndRoundGoal4", on_delete=models.SET_NULL, null=True, blank=True) 
-    bonus_cards = models.ManyToManyField("BonusCard", related_name="bonus_cards", blank=True)
-    play_a_bird_cubes = models.PositiveIntegerField(default=0)
-    gain_food_cubes = models.PositiveIntegerField(default=0)
-    lay_eggs_cubes = models.PositiveIntegerField(default=0)
-    draw_bird_cards_cubes = models.PositiveIntegerField(default=0)
+        food_goals = {
+            'Worms in Food Cost': ('Worm',),
+            'Cherries and Wheat in Food Cost': ('Cherry', 'Wheat'),
+            'Fish and Rats in Food Cost': ('Fish', 'Rat'),
+        }
+        if goal in food_goals:
+            terms = food_goals[goal]
+            return sum(
+                any(term in food_name for term in terms)
+                for bird in birds
+                for food_name in FoodJunction.objects.filter(card=bird).values_list('food__food_name', flat=True)
+                if food_name is not None
+            )
 
-    def __str__(self):
-        return f"Board {self.pk}"
-    
-    def save(self, *args, **kwargs):
-        self.play_a_bird_cubes = max(0, min(8, self.play_a_bird_cubes))
-        self.gain_food_cubes = max(0, min(8, self.gain_food_cubes))
-        self.lay_eggs_cubes = max(0, min(8, self.lay_eggs_cubes))
-        self.draw_bird_cards_cubes = max(0, min(8, self.draw_bird_cards_cubes))
-        super().save(*args, **kwargs)
-    
-    def get_all_birds(self):
-        return list(filter(None, [
-            self.forest_1, self.forest_2, self.forest_3, self.forest_4, self.forest_5,
-            self.grassland_1, self.grassland_2, self.grassland_3, self.grassland_4, self.grassland_5,
-            self.wetland_1, self.wetland_2, self.wetland_3, self.wetland_4, self.wetland_5
-        ]))
-    
-    def get_forest_birds(self):
-        return list(filter(None, [
-            self.forest_1, self.forest_2, self.forest_3, self.forest_4, self.forest_5
-        ]))
-    
-    def get_grassland_birds(self):
-        return list(filter(None, [
-            self.grassland_1, self.grassland_2, self.grassland_3, self.grassland_4, self.grassland_5
-        ]))
-    
-    def get_wetland_birds(self):
-        return list(filter(None, [
-            self.wetland_1, self.wetland_2, self.wetland_3, self.wetland_4, self.wetland_5
-        ]))
+        simple_goals = {
+            'Birds with Tucked Cards': lambda bird: bird.tucked_cards > 0,
+            'Birds with Brown Power': lambda bird: bird.ability_type == 'b',
+            'Birds with White or No Power': lambda bird: bird.ability_type in ('w', 'n'),
+            'Birds with No Eggs': lambda bird: bird.eggs == 0,
+            'Birds worth <4 points': lambda bird: bird.feathers < 4,
+            'Birds worth >4 points': lambda bird: bird.feathers > 4,
+            'Beaks Pointing Right': lambda bird: bird.direction_facing == 'r',
+            'Beaks Pointing Left': lambda bird: bird.direction_facing == 'l',
+        }
+        if goal in simple_goals:
+            return sum(simple_goals[goal](bird) for bird in birds)
+
+        nest_goals = {
+            'Eggs in Cavity Nests': ('c', True),
+            'Eggs in Bowl Nests': ('b', True),
+            'Eggs in Stick Nests': ('s', True),
+            'Eggs in Ground Nests': ('g', True),
+            'Cavity Nest Birds with Eggs': ('c', False),
+            'Bowl Nest Birds with Eggs': ('b', False),
+            'Stick Nest Birds with Eggs': ('s', False),
+            'Ground Nest Birds with Eggs': ('g', False),
+        }
+        if goal in nest_goals:
+            nest_type, count_eggs = nest_goals[goal]
+            matching = (bird for bird in birds if bird.nest_type in (nest_type, 'a'))
+            return sum(bird.eggs for bird in matching) if count_eggs else sum(bird.eggs > 0 for bird in matching)
+
+        if goal == 'Bird Cards in Hand':
+            return board.hand.count()
+        if goal == 'Cubes on "Play a Bird"':
+            return board.play_a_bird_cubes
+        if goal == 'Food in Personal Supply':
+            return 0
+        if goal == 'Sets of Eggs':
+            habitats = (board.get_forest_birds(), board.get_grassland_birds(), board.get_wetland_birds())
+            return min(sum(bird.eggs for bird in habitat) for habitat in habitats)
+        if goal == 'Filled Columns':
+            habitats = (board.get_forest_birds(), board.get_grassland_birds(), board.get_wetland_birds())
+            return min(len(habitat) for habitat in habitats)
+        if goal == 'Birds in one Row':
+            habitats = (board.get_forest_birds(), board.get_grassland_birds(), board.get_wetland_birds())
+            return max(len(habitat) for habitat in habitats)
+        if goal == 'Number of Played Birds':
+            return len(birds)
+
+        raise ValidationError("Invalid goal")
 
 class BonusCard(models.Model):
     BONUSES = {
@@ -638,8 +535,11 @@ class BonusCard(models.Model):
             count = min(len(forest_birds), len(grassland_birds), len(wetland_birds))
             score += count * 2
         elif self.bonus == 'Visionary Leader' or self.bonus == 'Bird cards in hand at the end of the game':
-            # placeholder
-            score = 0
+            count = board.hand.count()
+            if count >= 8:
+                score += 7
+            elif count >= 5:
+                score += 4
         else:
             raise ValidationError("Invalid bonus")
         return score
@@ -648,3 +548,84 @@ class BonusCardAddForm(forms.ModelForm):
     class Meta:
         model = BonusCard
         fields = ['bonus']
+
+class Board(models.Model):
+    forest_nectar = models.PositiveIntegerField(default=0)
+    forest_1 = models.ForeignKey("BirdCard", related_name="Forest1", on_delete=models.SET_NULL, null=True, blank=True)
+    forest_2 = models.ForeignKey("BirdCard", related_name="Forest2", on_delete=models.SET_NULL, null=True, blank=True)
+    forest_3 = models.ForeignKey("BirdCard", related_name="Forest3", on_delete=models.SET_NULL, null=True, blank=True)
+    forest_4 = models.ForeignKey("BirdCard", related_name="Forest4", on_delete=models.SET_NULL, null=True, blank=True)
+    forest_5 = models.ForeignKey("BirdCard", related_name="Forest5", on_delete=models.SET_NULL, null=True, blank=True)
+    grassland_nectar = models.PositiveIntegerField(default=0)
+    grassland_1 = models.ForeignKey("BirdCard", related_name="Grassland1", on_delete=models.SET_NULL, null=True, blank=True)
+    grassland_2 = models.ForeignKey("BirdCard", related_name="Grassland2", on_delete=models.SET_NULL, null=True, blank=True)
+    grassland_3 = models.ForeignKey("BirdCard", related_name="Grassland3", on_delete=models.SET_NULL, null=True, blank=True)
+    grassland_4 = models.ForeignKey("BirdCard", related_name="Grassland4", on_delete=models.SET_NULL, null=True, blank=True)
+    grassland_5 = models.ForeignKey("BirdCard", related_name="Grassland5", on_delete=models.SET_NULL, null=True, blank=True)
+    wetland_nectar = models.PositiveIntegerField(default=0)
+    wetland_1 = models.ForeignKey("BirdCard", related_name="Wetland1", on_delete=models.SET_NULL, null=True, blank=True)
+    wetland_2 = models.ForeignKey("BirdCard", related_name="Wetland2", on_delete=models.SET_NULL, null=True, blank=True)
+    wetland_3 = models.ForeignKey("BirdCard", related_name="Wetland3", on_delete=models.SET_NULL, null=True, blank=True)
+    wetland_4 = models.ForeignKey("BirdCard", related_name="Wetland4", on_delete=models.SET_NULL, null=True, blank=True)
+    wetland_5 = models.ForeignKey("BirdCard", related_name="Wetland5", on_delete=models.SET_NULL, null=True, blank=True)
+    end_of_round_1_goal = models.ForeignKey("EndRoundGoal", related_name="EndRoundGoal1", on_delete=models.SET_NULL, null=True, blank=True)
+    end_of_round_2_goal = models.ForeignKey("EndRoundGoal", related_name="EndRoundGoal2", on_delete=models.SET_NULL, null=True, blank=True)
+    end_of_round_3_goal = models.ForeignKey("EndRoundGoal", related_name="EndRoundGoal3", on_delete=models.SET_NULL, null=True, blank=True)
+    end_of_round_4_goal = models.ForeignKey("EndRoundGoal", related_name="EndRoundGoal4", on_delete=models.SET_NULL, null=True, blank=True)
+    bonus_cards = models.ManyToManyField("BonusCard", related_name="bonus_cards", blank=True)
+    play_a_bird_cubes = models.PositiveIntegerField(default=0)
+    gain_food_cubes = models.PositiveIntegerField(default=0)
+    lay_eggs_cubes = models.PositiveIntegerField(default=0)
+    draw_bird_cards_cubes = models.PositiveIntegerField(default=0)
+    hand = models.ManyToManyField(BirdCardTemplate)
+    total_score = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"Board {self.pk}"
+
+    def save(self, *args, **kwargs):
+        self.play_a_bird_cubes = max(0, min(8, self.play_a_bird_cubes))
+        self.gain_food_cubes = max(0, min(8, self.gain_food_cubes))
+        self.lay_eggs_cubes = max(0, min(8, self.lay_eggs_cubes))
+        self.draw_bird_cards_cubes = max(0, min(8, self.draw_bird_cards_cubes))
+        super().save(*args, **kwargs)
+
+    def get_all_birds(self):
+        return list(filter(None, [
+            self.forest_1, self.forest_2, self.forest_3, self.forest_4, self.forest_5,
+            self.grassland_1, self.grassland_2, self.grassland_3, self.grassland_4, self.grassland_5,
+            self.wetland_1, self.wetland_2, self.wetland_3, self.wetland_4, self.wetland_5
+        ]))
+
+    def get_forest_birds(self):
+        return list(filter(None, [
+            self.forest_1, self.forest_2, self.forest_3, self.forest_4, self.forest_5
+        ]))
+
+    def get_grassland_birds(self):
+        return list(filter(None, [
+            self.grassland_1, self.grassland_2, self.grassland_3, self.grassland_4, self.grassland_5
+        ]))
+
+    def get_wetland_birds(self):
+        return list(filter(None, [
+            self.wetland_1, self.wetland_2, self.wetland_3, self.wetland_4, self.wetland_5
+        ]))
+
+    def calculate_total_score(self):
+        bird_score = sum(
+            bird.feathers + bird.eggs + bird.cached_food + bird.tucked_cards
+            for bird in self.get_all_birds()
+        )
+        bonus_score = sum(card.score for card in self.bonus_cards.all())
+        goal_score = sum(
+            goal.score
+            for goal in (
+                self.end_of_round_1_goal,
+                self.end_of_round_2_goal,
+                self.end_of_round_3_goal,
+                self.end_of_round_4_goal,
+            )
+            if goal is not None
+        )
+        return bird_score + bonus_score + goal_score

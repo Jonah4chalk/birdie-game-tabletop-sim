@@ -68,3 +68,11 @@
     align-items: center;
     justify-content: center;
 }
+
+.total-score-display {
+    align-items: center;
+    justify-content: center;
+    display: flex;
+    font-weight: bold;
+    font-size: 20px;
+}
