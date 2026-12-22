@@ -1,6 +1,6 @@
 .board {
     display: grid;
-    grid-template-rows: 15px repeat(3, 1fr);
+    grid-template-rows: auto repeat(3, 1fr);
     grid-template-columns: 1fr;
     row-gap: 5px;
 }
@@ -22,8 +22,6 @@
 #play-a-bird {
     width: auto;
     justify-content: left;
-    height: 15px;
-
 }
 /* .board > * {
     border: 1px solid rgba(0, 0, 0, 0.8);
