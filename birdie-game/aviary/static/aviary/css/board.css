@@ -74,3 +74,36 @@
     font-weight: bold;
     font-size: 20px;
 }
+
+#bird-hand {
+    margin-top: 1rem;
+}
+
+#hand-cards {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 0.5rem 0;
+}
+
+.hand-card {
+    background: #fff8dc;
+    border: 1px solid #555;
+    border-radius: 4px;
+    cursor: grab;
+    flex: 0 0 200px;
+    padding: 0.75rem;
+}
+
+.hand-card:active {
+    cursor: grabbing;
+}
+
+.hand-card h3 {
+    margin-top: 0;
+}
+
+.habitat.drop-target {
+    outline: 3px dashed #333;
+    outline-offset: -3px;
+}

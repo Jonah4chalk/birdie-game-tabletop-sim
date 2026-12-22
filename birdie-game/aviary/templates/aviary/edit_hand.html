@@ -1,7 +1,9 @@
+{% load static %}
 <!DOCTYPE html>
 <html>
     <head>
         <title>Edit Board {{ board.pk }}</title>
+        <link rel="stylesheet" href="{% static 'aviary/css/button.css' %}">
     </head>
     <body>
         <h1>Edit Hand</h1>
@@ -10,5 +12,6 @@
             {{ form.as_p }}
             <button type="submit">Save</button>
         </form>
+        <a href="{% url 'board' board.pk %}" class="button" id="cancel">Cancel</a>
     </body>
 </html>

@@ -1,3 +1,5 @@
+from typing import Optional
+
 from django import forms
 from django.db import models
 from django.core.validators import MaxValueValidator

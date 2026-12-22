@@ -29,13 +29,24 @@ a.button {
     margin-bottom: 10px;
 }
 
+a.button#cancel {
+    display: inline-block;
+    width: auto;
+    background: #555;
+}
+
 a.button#edit {
     width: 50%;
     background: #006be6;
 }
 
+a.button#edit-hand {
+    width: 15%;
+    background: #a34b00;
+}
+
 a.button#round-goals {
-    width: 20%;
+    width: 15%;
     border-color: black;
     background: purple;
 }

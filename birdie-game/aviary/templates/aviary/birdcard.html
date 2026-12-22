@@ -80,7 +80,7 @@
           <img src="{% static 'aviary/img/stick.jpg' %}" alt="stick nest"/>
         {% endif %}
         {% if bird.nest_type != 'n' %}
-          <p>{{ bird.eggs }}/{{ bird.nest_size }}</p>
+          <p>{{ bird.eggs|default:0 }}/{{ bird.nest_size }}</p>
         {% endif %}
       </div>
       <div class="wingspan">
@@ -89,11 +89,11 @@
       </div>
       <div class="cached_food">
         <img src="{% static 'aviary/img/wild.jpg' %}" width="50px" height="50px" alt="wild">
-        <p>{{ bird.cached_food }}</p>
+        <p>{{ bird.cached_food|default:0 }}</p>
       </div>
       <div class="tucked_cards">
         <img src="{% static 'aviary/img/tucked_cards.jpg' %}" alt="tucked_cards">
-        <p>{{ bird.tucked_cards }}</p>
+        <p>{{ bird.tucked_cards|default:0 }}</p>
       </div>
     </div>
 

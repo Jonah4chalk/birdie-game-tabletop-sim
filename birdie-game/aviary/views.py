@@ -2,6 +2,7 @@ import json
 from django.shortcuts import get_object_or_404, redirect, render
 from .models import BirdCard, BirdCardTemplate, Board, BonusCard, BonusCardAddForm, EndRoundGoal, BoardUpdateForm, FoodJunction
 from django.http import Http404, JsonResponse
+from django.db import transaction
 from django.views.generic.edit import UpdateView
 from django.urls import reverse_lazy
 from django import forms
@@ -29,6 +30,7 @@ def board(request, pk):
         raise Http404("Board does not exist")
     context = {
         "board": board,
+        "hand_cards": board.hand.order_by("name"),
     }
     return render(request, "aviary/board.html", context)
 
@@ -134,7 +136,12 @@ def update_end_of_round_goals(request):
 
         except Exception as e:
             return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
-            
+
+    return JsonResponse(
+        {'status': 'error', 'message': 'Only POST requests are allowed.'},
+        status=405,
+    )
+
 def bonus_cards(request, pk):
     board = Board.objects.get(pk=pk)
 
@@ -163,6 +170,99 @@ def delete_bonus_card(request, board_pk, card_pk):
     board.bonus_cards.remove(bonus_card)
     bonus_card.delete()
     return redirect('bonus_cards', pk=board_pk)
+
+
+def _create_bird_from_template(template):
+    bird = BirdCard.objects.create(
+        name=template.name,
+        nest_size=template.nest_size,
+        nest_type=template.nest_type,
+        wingspan=template.wingspan,
+        feathers=template.feathers,
+        ability_desc=template.ability_desc,
+        ability_type=template.ability_type,
+        direction_facing=template.direction_facing,
+        first_food=template.first_food,
+        second_food=template.second_food,
+        third_food=template.third_food,
+        costs_one_food=template.costs_one_food,
+    )
+    bird.habitats.set(template.habitats.all())
+
+    foods = [bird.first_food, bird.second_food, bird.third_food]
+    filtered_foods = [food for food in foods if food is not None]
+    if template.costs_one_food:
+        junction = FoodJunction.objects.create(card=bird)
+        junction.food.add(filtered_foods[0])
+    else:
+        for food in filtered_foods:
+            junction = FoodJunction.objects.create(card=bird)
+            junction.food.add(food)
+
+    return bird
+
+
+@transaction.atomic
+def play_bird_from_hand(request, pk):
+    if request.method != "POST":
+        return JsonResponse(
+            {"status": "error", "message": "Only POST requests are allowed."},
+            status=405,
+        )
+
+    try:
+        data = json.loads(request.body)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        return JsonResponse(
+            {"status": "error", "message": "Request body must be valid JSON."},
+            status=400,
+        )
+
+    if not isinstance(data, dict):
+        return JsonResponse(
+            {"status": "error", "message": "Request body must be a JSON object."},
+            status=400,
+        )
+
+    template_id = data.get("template_id")
+    habitat = data.get("habitat")
+    if not isinstance(template_id, int) or isinstance(template_id, bool):
+        return JsonResponse(
+            {"status": "error", "message": "A valid bird card is required."},
+            status=400,
+        )
+    if habitat not in ("forest", "grassland", "wetland"):
+        return JsonResponse(
+            {"status": "error", "message": "A valid habitat is required."},
+            status=400,
+        )
+
+    board = get_object_or_404(Board.objects.select_for_update(), pk=pk)
+    template = board.hand.filter(pk=template_id).first()
+    if template is None:
+        return JsonResponse(
+            {"status": "error", "message": "That bird card is not in this hand."},
+            status=404,
+        )
+
+    slot_fields = [f"{habitat}_{slot}" for slot in range(1, 6)]
+    open_slot = next(
+        (field for field in reversed(slot_fields) if getattr(board, field) is None),
+        None,
+    )
+    if open_slot is None:
+        return JsonResponse(
+            {"status": "error", "message": f"The {habitat} habitat is full."},
+            status=409,
+        )
+
+    bird = _create_bird_from_template(template)
+    setattr(board, open_slot, bird)
+    board.save()
+    board.hand.remove(template)
+
+    return JsonResponse({"status": "success", "bird": bird.name})
+
 
 def update_bonus_card(request):
     if request.method == 'POST':
@@ -201,35 +301,7 @@ def update_board(request, pk):
                     continue
                 else:
                     # otherwise, create a new bird card
-                    new_bird = BirdCard.objects.create(
-                        name=template.name,
-                        nest_size=template.nest_size,
-                        nest_type=template.nest_type,
-                        wingspan=template.wingspan,
-                        feathers=template.feathers,
-                        ability_desc=template.ability_desc,
-                        ability_type=template.ability_type,
-                        direction_facing=template.direction_facing,
-                        first_food=template.first_food,
-                        second_food=template.second_food,
-                        third_food=template.third_food,
-                        costs_one_food=template.costs_one_food,
-                    )
-                    new_bird.habitats.set(template.habitats.all())
-                    # create related food junctions for this bird as well
-                    foods = [new_bird.first_food, new_bird.second_food, new_bird.third_food]
-                    filtered_foods = [f for f in foods if f is not None]
-                    if template and template.costs_one_food:
-                        junction = FoodJunction.objects.create(
-                            card=new_bird
-                        )
-                        junction.food.add(filtered_foods[0])
-                    elif template and not template.costs_one_food:
-                        for f in filtered_foods:
-                            junction = FoodJunction.objects.create(
-                                card=new_bird
-                            )
-                            junction.food.add(f)
+                    new_bird = _create_bird_from_template(template)
                     # add the new bird card to the space on the board
                     setattr(board, field, new_bird)
             board.save()

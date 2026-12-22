@@ -9,6 +9,7 @@ urlpatterns = [
     path('update-goals/', views.update_end_of_round_goals, name='update_end_of_round_goals'),
     path('edit_cube_count/', views.edit_cube_count, name='edit_cube_count'),
     path('edit_nectar_count/', views.edit_nectar_count, name='edit_nectar_count'),
+    path('board/<int:pk>/play-bird/', views.play_bird_from_hand, name='play_bird_from_hand'),
     path('board/<int:pk>/', views.board, name='board'),
     path('<str:bird_name>/', views.detail, name='detail'),
     path('board/<int:board_id>/update/<pk>/', views.BirdUpdateView.as_view(), name='birdcard_update'),

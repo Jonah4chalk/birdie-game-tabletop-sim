@@ -11,6 +11,7 @@
     <div class="navbar">
         <a href="{% url 'bonus_cards' board.pk %}" class="button" id="bonus">Bonus Cards</a>
         <a href="{% url 'update_board' board.pk %}" class="button" id="edit">Edit Board</a>
+        <a href="{% url 'edit_hand' board.pk %}" class="button" id="edit-hand">Edit Hand</a>
         <a href="{% url 'end_of_round_goals' board.pk %}" class="button" id="round-goals">End of Round Goals</a>
     </div>
     <div class="total-score-display">
@@ -20,7 +21,7 @@
         <div class="habitat" id="play-a-bird">
             <div class="cubes" id="cubes-play-a-bird">{{ board.play_a_bird_cubes }}</div>
         </div>
-        <div class="habitat">
+        <div class="habitat" data-habitat="forest">
             <div class="cubes" id="cubes-gain-food">{{ board.gain_food_cubes }}</div>
             <div class="nectar" id="forest-nectar">{{ board.forest_nectar }}</div>
             {% if board.forest_1 is None %}
@@ -60,7 +61,7 @@
             {% endif %}
         </div>
         
-        <div class="habitat">
+        <div class="habitat" data-habitat="grassland">
             <div class="cubes" id="cubes-lay-eggs">{{ board.lay_eggs_cubes }}</div>
             <div class="nectar" id="grassland-nectar">{{ board.grassland_nectar }}</div>
             {% if board.grassland_1 is None %}
@@ -101,7 +102,7 @@
         </div>
         
 
-        <div class="habitat">
+        <div class="habitat" data-habitat="wetland">
             <div class="cubes" id="cubes-draw-bird-cards">{{ board.draw_bird_cards_cubes }}</div>
             <div class="nectar" id="wetland-nectar">{{ board.wetland_nectar }}</div>
             {% if board.wetland_1 is None %}
@@ -141,8 +142,24 @@
             {% endif %}
         </div>
     </div>
+    <section id="bird-hand" aria-labelledby="bird-hand-title">
+        <h2 id="bird-hand-title">Bird Cards in Hand</h2>
+        {% if hand_cards %}
+            <div id="hand-cards">
+                {% for card in hand_cards %}
+                    <article class="hand-card" draggable="true" data-template-id="{{ card.pk }}" tabindex="0">
+                        {% hand_card_info card %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>Your hand is empty. <a href="{% url 'edit_hand' board.pk %}">Add bird cards</a>.</p>
+        {% endif %}
+        <p id="hand-status" role="status" aria-live="polite">Drag a card onto a habitat to play it.</p>
+    </section>
     <script>
         const board_id = JSON.parse(document.getElementById('board').textContent);
+        const playBirdUrl = "{% url 'play_bird_from_hand' board.pk %}";
         function updateCube(action, value) {
             fetch("{% url 'edit_cube_count' %}", {
                 method: 'POST',
@@ -217,6 +234,59 @@
                     updateNectar(habitat, -1);
                 });
             }
+
+            const handStatus = document.getElementById('hand-status');
+            document.querySelectorAll('.hand-card').forEach(card => {
+                card.addEventListener('dragstart', event => {
+                    event.dataTransfer.setData('text/plain', card.dataset.templateId);
+                    event.dataTransfer.effectAllowed = 'move';
+                    handStatus.textContent = 'Drop the card on a habitat to play it.';
+                });
+            });
+
+            document.querySelectorAll('.habitat[data-habitat]').forEach(habitat => {
+                habitat.addEventListener('dragover', event => {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = 'move';
+                    habitat.classList.add('drop-target');
+                });
+                habitat.addEventListener('dragleave', event => {
+                    if (!habitat.contains(event.relatedTarget)) {
+                        habitat.classList.remove('drop-target');
+                    }
+                });
+                habitat.addEventListener('drop', async event => {
+                    event.preventDefault();
+                    habitat.classList.remove('drop-target');
+                    const templateId = Number(event.dataTransfer.getData('text/plain'));
+                    if (!Number.isInteger(templateId)) {
+                        handStatus.textContent = 'Could not play card: invalid card.';
+                        return;
+                    }
+
+                    handStatus.textContent = 'Playing card...';
+                    try {
+                        const response = await fetch(playBirdUrl, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': '{{ csrf_token }}'
+                            },
+                            body: JSON.stringify({
+                                template_id: templateId,
+                                habitat: habitat.dataset.habitat
+                            })
+                        });
+                        const data = await response.json();
+                        if (!response.ok || data.status !== 'success') {
+                            throw new Error(data.message || 'The card could not be played.');
+                        }
+                        window.location.reload();
+                    } catch (error) {
+                        handStatus.textContent = `Could not play card: ${error.message}`;
+                    }
+                });
+            });
         }
 
         
