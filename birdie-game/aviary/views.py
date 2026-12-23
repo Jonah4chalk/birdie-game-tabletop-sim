@@ -244,6 +244,14 @@ def play_bird_from_hand(request, pk):
             {"status": "error", "message": "That bird card is not in this hand."},
             status=404,
         )
+    if not template.habitats.filter(habitat_name__iexact=habitat).exists():
+        return JsonResponse(
+            {
+                "status": "error",
+                "message": f"This bird cannot live in the {habitat} habitat.",
+            },
+            status=422,
+        )
 
     slot_fields = [f"{habitat}_{slot}" for slot in range(1, 6)]
     open_slot = next(

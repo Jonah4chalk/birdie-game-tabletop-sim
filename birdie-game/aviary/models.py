@@ -108,6 +108,18 @@ class BoardUpdateForm(forms.Form):
     wetland_4 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Wetland Bird 4")
     wetland_5 = forms.ModelChoiceField(queryset=BirdCardTemplate.objects.all().order_by("name"), required=False, label="Wetland Bird 5")
 
+    def clean(self):
+        cleaned_data = super().clean()
+        for field, template in list(cleaned_data.items()):
+            if template and not template.habitats.filter(
+                habitat_name__iexact=field.rsplit("_", 1)[0]
+            ).exists():
+                self.add_error(
+                    field,
+                    f"{template.name} cannot live in {field.rsplit('_', 1)[0]}.",
+                )
+        return cleaned_data
+
 class BirdCard(models.Model):
     # nest types
     NEST_TYPES = (

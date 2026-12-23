@@ -79,12 +79,43 @@ class PlayBirdFromHandTests(TestCase):
         self.assertEqual([getattr(self.board, f'forest_{slot}') for slot in range(1, 6)], birds)
         self.assertEqual(BirdCard.objects.count(), 5)
 
+    def test_cannot_play_bird_into_unsupported_habitat(self):
+        response = self.play_card(self.template.pk, habitat='wetland')
+
+        self.assertEqual(response.status_code, 422)
+        self.assertIn('cannot live in the wetland habitat', response.json()['message'])
+        self.board.refresh_from_db()
+        self.assertTrue(self.board.hand.filter(pk=self.template.pk).exists())
+        self.assertEqual(BirdCard.objects.count(), 0)
+
     def test_cannot_play_card_not_in_hand(self):
         other_card = BirdCardTemplate.objects.create(name='Other Bird')
 
         response = self.play_card(other_card.pk)
 
         self.assertEqual(response.status_code, 404)
+        self.assertEqual(BirdCard.objects.count(), 0)
+
+
+class UpdateBoardTests(TestCase):
+    def test_cannot_edit_bird_into_unsupported_habitat(self):
+        board = Board.objects.create()
+        forest = Habitat.objects.create(habitat_name='Forest')
+        template = BirdCardTemplate.objects.create(
+            name='Forest Bird',
+            ability_desc='A forest bird',
+        )
+        template.habitats.add(forest)
+
+        response = self.client.post(
+            reverse('update_board', args=[board.pk]),
+            data={'grassland_1': template.pk},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('cannot live in grassland', response.context['form'].errors['grassland_1'][0])
+        board.refresh_from_db()
+        self.assertIsNone(board.grassland_1)
         self.assertEqual(BirdCard.objects.count(), 0)
 
 
