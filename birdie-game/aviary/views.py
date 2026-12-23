@@ -247,7 +247,7 @@ def play_bird_from_hand(request, pk):
 
     slot_fields = [f"{habitat}_{slot}" for slot in range(1, 6)]
     open_slot = next(
-        (field for field in reversed(slot_fields) if getattr(board, field) is None),
+        (field for field in slot_fields if getattr(board, field) is None),
         None,
     )
     if open_slot is None:

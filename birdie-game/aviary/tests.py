@@ -35,7 +35,7 @@ class PlayBirdFromHandTests(TestCase):
             content_type='application/json',
         )
 
-    def test_playing_hand_card_fills_rightmost_empty_slot(self):
+    def test_playing_hand_card_fills_leftmost_empty_slot(self):
         first = BirdCard.objects.create(name='First Bird', ability_desc='First ability')
         second = BirdCard.objects.create(name='Second Bird', ability_desc='Second ability')
         setattr(self.board, 'forest_1', first)
@@ -56,7 +56,7 @@ class PlayBirdFromHandTests(TestCase):
         self.assertEqual(self.board.forest_1, first)
         self.assertEqual(self.board.forest_2, second)
         self.assertFalse(self.board.hand.filter(pk=self.template.pk).exists())
-        played_bird = BirdCard.objects.get(pk=getattr(self.board, 'forest_5_id'))
+        played_bird = BirdCard.objects.get(pk=getattr(self.board, 'forest_3_id'))
         self.assertEqual(played_bird.name, 'Test Bird')
         self.assertTrue(played_bird.habitats.filter(pk=self.forest.pk).exists())
         food_junction = FoodJunction.objects.get(card=played_bird)
