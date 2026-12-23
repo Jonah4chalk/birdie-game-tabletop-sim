@@ -236,11 +236,18 @@
             }
 
             const handStatus = document.getElementById('hand-status');
+            function showHandError(message) {
+                handStatus.textContent = `Could not play card: ${message}`;
+                handStatus.classList.add('error');
+                handStatus.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
             document.querySelectorAll('.hand-card').forEach(card => {
                 card.addEventListener('dragstart', event => {
                     event.dataTransfer.setData('text/plain', card.dataset.templateId);
                     event.dataTransfer.effectAllowed = 'move';
                     handStatus.textContent = 'Drop the card on a habitat to play it.';
+                    handStatus.classList.remove('error');
                 });
             });
 
@@ -260,11 +267,12 @@
                     habitat.classList.remove('drop-target');
                     const templateId = Number(event.dataTransfer.getData('text/plain'));
                     if (!Number.isInteger(templateId)) {
-                        handStatus.textContent = 'Could not play card: invalid card.';
+                        showHandError('invalid card.');
                         return;
                     }
 
                     handStatus.textContent = 'Playing card...';
+                    handStatus.classList.remove('error');
                     try {
                         const response = await fetch(playBirdUrl, {
                             method: 'POST',
@@ -283,7 +291,7 @@
                         }
                         window.location.reload();
                     } catch (error) {
-                        handStatus.textContent = `Could not play card: ${error.message}`;
+                        showHandError(error.message);
                     }
                 });
             });

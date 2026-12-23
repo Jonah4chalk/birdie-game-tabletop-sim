@@ -1,3 +1,7 @@
+body {
+    font-family: "Trebuchet MS", sans-serif;
+}
+
 .board {
     display: grid;
     grid-template-rows: auto repeat(3, 1fr);
@@ -73,6 +77,17 @@
     display: flex;
     font-weight: bold;
     font-size: 20px;
+}
+
+#hand-status.error {
+    background-color: #f0300e;
+    color: white;
+    font-weight: 500;
+    text-align: center;
+    width: fit-content;
+    margin: 0.5rem auto;
+    padding: 0.5rem;
+    border-radius: 4px;
 }
 
 #bird-hand {
